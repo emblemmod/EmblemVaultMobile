@@ -47,7 +47,12 @@ echo %~dp0build\app\outputs\flutter-apk\app-debug.apk
 goto success
 
 :build_release
-echo Building release APK...
+if exist "%PROJECT_ROOT%android\key.properties" (
+    echo Building signed release APK...
+) else (
+    echo No release keystore found; building an unsigned release APK.
+    echo Add android\key.properties and a private keystore to produce a signed APK.
+)
 call "%FLUTTER_CMD%" build apk --release
 if errorlevel 1 goto failed
 echo.
@@ -57,7 +62,12 @@ call :print_sha256 "%~dp0build\app\outputs\flutter-apk\app-release.apk"
 goto success
 
 :build_split
-echo Building release APKs split by ABI...
+if exist "%PROJECT_ROOT%android\key.properties" (
+    echo Building signed release APKs split by ABI...
+) else (
+    echo No release keystore found; building unsigned release APKs split by ABI.
+    echo Add android\key.properties and a private keystore to produce signed APKs.
+)
 call "%FLUTTER_CMD%" build apk --release --split-per-abi
 if errorlevel 1 goto failed
 echo.
@@ -82,6 +92,12 @@ goto success
 :build_install_release
 set "DEVICE_ID=%~2"
 set "APK_PATH=%~dp0build\app\outputs\flutter-apk\app-arm64-v8a-release.apk"
+if not exist "%PROJECT_ROOT%android\key.properties" (
+    echo A signed release keystore is required for install-release.
+    echo Use build.bat release or build.bat split for unsigned build verification,
+    echo or add a private android\key.properties and keystore locally.
+    goto failed
+)
 call :find_adb
 if not defined ADB_CMD (
     echo Android Debug Bridge ^(adb^) was not found.
@@ -138,8 +154,8 @@ exit /b 0
 echo Usage:
 echo   build.bat                    Build a debug APK ^(default^)
 echo   build.bat debug              Build a debug APK
-echo   build.bat release            Build a signed release APK and print SHA-256
-echo   build.bat split              Build release APKs by ABI and print SHA-256
+echo   build.bat release            Build a signed APK when configured, otherwise unsigned, and print SHA-256
+echo   build.bat split              Build release APKs by ABI ^(signed when configured^) and print SHA-256
 echo   build.bat install            Build and install debug APK on emulator-5554
 echo   build.bat install ID         Build and install debug APK on device ID
 echo   build.bat install-release    Build arm64 release and install on one connected device

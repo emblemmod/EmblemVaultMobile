@@ -70,7 +70,7 @@ build.bat install
 build.bat install-release
 ```
 
-The debug build does not require a release signing key. Release builds require a private local keystore and `android/key.properties`; neither should ever be committed to source control. See [SECURITY.md](SECURITY.md) for additional guidance.
+Debug builds do not require a release signing key. Public clones can also run `build.bat release` and `build.bat split` without signing material; these commands produce unsigned release APKs for build verification. To create an installable or distributable signed APK, add a private local keystore and `android/key.properties`. Neither should ever be committed to source control. `build.bat install-release` intentionally requires that signing configuration. See [SECURITY.md](SECURITY.md) for additional guidance.
 
 ## Project structure
 

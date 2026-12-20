@@ -12,6 +12,14 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(keystorePropertiesFile.inputStream())
 }
 
+val releaseStorePath = keystoreProperties.getProperty("storeFile")
+val hasReleaseSigning = keystorePropertiesFile.exists() &&
+    keystoreProperties.getProperty("keyAlias").isNullOrBlank().not() &&
+    keystoreProperties.getProperty("keyPassword").isNullOrBlank().not() &&
+    keystoreProperties.getProperty("storePassword").isNullOrBlank().not() &&
+    !releaseStorePath.isNullOrBlank() &&
+    rootProject.file(releaseStorePath).isFile
+
 android {
     namespace = "com.emblem.emblem_vault_mobile"
     compileSdk = flutter.compileSdkVersion
@@ -38,17 +46,24 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties.getProperty("keyAlias")
-            keyPassword = keystoreProperties.getProperty("keyPassword")
-            storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
-            storePassword = keystoreProperties.getProperty("storePassword")
+        if (hasReleaseSigning) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = releaseStorePath?.let { file(it) }
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                logger.lifecycle("Release keystore not found; building an unsigned release APK.")
+                signingConfig = null
+            }
         }
     }
 }
