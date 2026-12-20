@@ -68,7 +68,10 @@ build.bat release
 build.bat split
 build.bat install
 build.bat install-release
+build.bat clean
 ```
+
+After a build, `build.bat clean` (or [clean.bat](clean.bat)) removes Flutter, Gradle, and platform-generated files before review or commit. It preserves source files, Git metadata, release keystores, and `android/key.properties`.
 
 Debug builds do not require a release signing key. Public clones can also run `build.bat release` and `build.bat split` without signing material; these commands produce unsigned release APKs for build verification. To create an installable or distributable signed APK, add a private local keystore and `android/key.properties`. Neither should ever be committed to source control. `build.bat install-release` intentionally requires that signing configuration. See [SECURITY.md](SECURITY.md) for additional guidance.
 

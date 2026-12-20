@@ -31,6 +31,7 @@ if /I "%ACTION%"=="release" goto build_release
 if /I "%ACTION%"=="split" goto build_split
 if /I "%ACTION%"=="install" goto build_install
 if /I "%ACTION%"=="install-release" goto build_install_release
+if /I "%ACTION%"=="clean" goto build_clean
 if /I "%ACTION%"=="help" goto help
 if /I "%ACTION%"=="/?" goto help
 
@@ -126,6 +127,10 @@ echo APK: %APK_PATH%
 call :print_sha256 "%APK_PATH%"
 goto success
 
+:build_clean
+call "%PROJECT_ROOT%clean.bat"
+goto success
+
 :find_adb
 set "ADB_CMD="
 if defined ANDROID_HOME if exist "%ANDROID_HOME%\platform-tools\adb.exe" set "ADB_CMD=%ANDROID_HOME%\platform-tools\adb.exe"
@@ -160,6 +165,7 @@ echo   build.bat install            Build and install debug APK on emulator-5554
 echo   build.bat install ID         Build and install debug APK on device ID
 echo   build.bat install-release    Build arm64 release and install on one connected device
 echo   build.bat install-release ID Build arm64 release and install on device ID
+echo   build.bat clean              Remove Flutter and platform-generated files
 exit /b 0
 
 :success
