@@ -1,0 +1,12 @@
+{
+  "products": {
+    "emblem-vault-mobile": {
+      "latestVersion": "0.9.0",
+      "buildNumber": 1,
+      "releaseUrl": "https://github.com/emblemmod/EmblemVaultMobile/releases",
+      "downloadUrl": "https://github.com/emblemmod/EmblemVaultMobile/releases",
+      "releaseNotes": "Initial Android-first beta release.",
+      "mandatory": false
+    }
+  }
+}
